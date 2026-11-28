@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scentree"
-version = "0.0.13"
+version = "0.0.14"
 description = "A Python package to generate scenario trees for multi-stage stochastic programming problems."
 readme = {file = "README.md", content-type = "text/markdown"}
 license = {file = "LICENSE"}
@@ -71,6 +71,8 @@ test = [
 examples = [
     "pyomo",
     "highspy",
+    "ipykernel>=6.30,<7",
+    "ipywidgets>=8,<9",
 ]
 
 [project.urls]
