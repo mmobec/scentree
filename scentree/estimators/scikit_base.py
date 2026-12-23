@@ -48,6 +48,7 @@ class SklearnEstimator(BaseEstimator):
         self.hyperparameters = get_default_parameters(estimator_class)
         self.hyperparameters_space = get_hyperparameters_space(self.name)
         self.X_train_: Optional[NDArray[np.float64]] = None
+        self.last_observation_: Optional[NDArray[np.float64]] = None
 
     def fit(self: R, X: NDArray[np.float64], y: NDArray[np.float64]) -> R:
         """Fit the wrapped Scikit-learn estimator to the training data.
@@ -168,7 +169,7 @@ class SklearnEstimator(BaseEstimator):
         # Instantiate and fit the best estimator
         self.hyperparameters = grid.best_params_
         self.fit(feature, target)
-
+        self.last_observation_ = X[-1:, :].astype(np.float64, copy=True)
         return self
 
     def in_sample_estimation(self, steps: int) -> NDArray[np.float64]:
@@ -203,9 +204,12 @@ class SklearnEstimator(BaseEstimator):
             NDArray[np.float64]: Matrix containing the estimated values.
         """
         if self.X_train_ is None:
-            raise ValueError("You must call `fit()` before `in_sample_estimation()`.")
+            raise ValueError("You must call `fit()` before `out_sample_estimation()`.")
+        seed = (
+            self.last_observation_ if self.last_observation_ is not None else self.X_train_[-1:, :]
+        )
+        current_data = seed.astype(np.float64, copy=True)
         estimated_values = np.full((steps, self.X_train_.shape[1]), np.nan)
-        current_data = np.reshape(self.X_train_[-1, :], shape=(1, -1))
         for i_pred in range(steps):
             current_estimation = np.reshape(self.predict(current_data), shape=(1, -1))
             estimated_values[i_pred, :] = current_estimation
